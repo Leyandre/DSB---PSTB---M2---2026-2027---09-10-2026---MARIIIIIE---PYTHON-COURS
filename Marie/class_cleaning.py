@@ -3,17 +3,8 @@ import numpy as np
 import matplotlib.pyplot as plt
 
 class Cleaning:
-    def __init__(self, df: pd.DataFrame, primary_key: str):
+    def __init__(self, df: pd.DataFrame):
         self.df = df
-        self.primary_key = primary_key
-        self.print_all_info()
-        self.missing_values()
-        print(self.df.shape)
-        self.drop_doublons()
-        print(self.df.shape)
-        self.outlayers()
-        print(self.df.shape)
-
 
     def get_df(self):
         return self.df
@@ -40,14 +31,16 @@ class Cleaning:
         print("Nombre de valeurs manquantes :",unkown_values)
 
 # etape 3 : identifier les problèmes les doublons
-    def drop_doublons(self):
-
-        doublons = self.df[self.primary_key].duplicated().sum()
+    def drop_doublons(self, col : str):
+        print("===== DOUBLONS =====")
+        print(type(self.df[col][0]))
+        doublons = self.df[col].duplicated().sum()
         print(f"Nombre de doublons : {doublons}")
         if doublons >= 1:
-            self.df = self.df.drop_duplicates(subset=[self.primary_key])
+            self.df = self.df.drop_duplicates(subset=[col])
         else:
             print("no doublons")
+    
 
 #MAJ quantiles 
     def maj_quantiles(self, col: str):
@@ -98,3 +91,62 @@ class Cleaning:
             else:
                 print(f"Colonne '{col}' non trouvée dans le DataFrame.")
         return self.df
+
+        #transformer les colonnes de type datetime et avec le bon format :
+    def format_datetime(self,col: str):
+        self.df[col] = pd.to_datetime(self.df[col])  
+
+        self.df[col] = pd.to_datetime(
+        self.df[col]
+        )
+    
+
+        self.df[col] = (
+        self.df[col]
+        .dt.floor("h")
+        )
+
+         # Heure
+        self.df["heure"] = (
+            self.df[col]
+            .dt.hour
+        )
+
+        # Jour (date uniquement)
+        self.df["jour"] = (
+            self.df[col]
+            .dt.date
+        )
+
+        # Jour de la semaine (0=Lundi, 6=Dimanche)
+        self.df["jour_semaine"] = (
+            self.df[col]
+            .dt.weekday
+        )
+
+        # Nom du jour
+        self.df["nom_jour"] = (
+            self.df[col]
+            .dt.day_name()
+        )
+
+        # Week-end
+        self.df["weekend"] = (
+            self.df[col]
+            .dt.weekday >= 5
+        )
+
+        # Mois
+        self.df["mois"] = (
+            self.df[col]
+            .dt.month
+        )
+
+        # Année
+        self.df["annee"] = (
+            self.df[col]
+            .dt.year
+        )
+
+        return self.df   
+    
