@@ -3,8 +3,9 @@ import numpy as np
 import matplotlib.pyplot as plt
 
 class Cleaning:
-    def __init__(self, df: pd.DataFrame):
+    def __init__(self, df: pd.DataFrame, primary_key):
         self.df = df
+        self.primary_key = primary_key
 
     def get_df(self):
         return self.df
@@ -59,6 +60,7 @@ class Cleaning:
                 upper_bound = self.Q3 + 1.5 * self.IQR
                 outliers = self.df[(self.df[col] < lower_bound) | (self.df[col] > upper_bound)]
                 print(f"Nombre de valeurs aberrantes dans la colonne {col} : {len(outliers)}")
+
 
 #etape 4 : valeurs aberrantes et boxplot sur une colonne 
     def outlayers_col(self, col: str):
