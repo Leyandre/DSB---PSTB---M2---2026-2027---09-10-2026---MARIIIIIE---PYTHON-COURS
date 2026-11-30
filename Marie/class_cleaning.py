@@ -3,12 +3,14 @@ import numpy as np
 import matplotlib.pyplot as plt
 
 class Cleaning:
-    def __init__(self, df: pd.DataFrame, primary_key):
-            self.df = df
-            self.primary_key = primary_key
-            self.outlayers()
-            self.format_datetime()
-            self.missing_values()
+    def __init__(self, df: pd.DataFrame, primary_keys: list):
+        self.df = df
+        self.primary_keys = primary_keys
+        self.outlayers()
+        self.format_datetime()
+        self.missing_values()
+        self.df = self.df.drop_duplicates(subset=self.primary_keys,keep="first")
+
 
     def get_df(self):
         return self.df
@@ -43,8 +45,7 @@ class Cleaning:
         if doublons >= 1:
             self.df = self.df.drop_duplicates(subset=[col])
         else:
-            print("no doublons")
-    
+            print("no doublons")  
 
 #MAJ quantiles 
     def maj_quantiles(self, col: str):
@@ -55,25 +56,21 @@ class Cleaning:
 # etape 4 : valeurs abérrantes (changer ne pas oublier d'enlever les colonnes categorielles et faire ca sur tout le dataset)
     def outlayers(self):
         for col in self.df.select_dtypes(include=['float64', 'int64']).columns:
-            if col == self.primary_key:
-                continue
+            if col not in self.primary_keys:
+                #On met à jour les quantiles gardés en cache dans la classe, pour récupérer ceux de cette colonne
+                self.maj_quantiles(col)
 
-            #On met à jour les quantiles gardés en cache dans la classe, pour récupérer ceux de cette colonne
-            self.maj_quantiles(col)
+                lower_bound = self.Q1 - 1.5 * self.IQR
+                upper_bound = self.Q3 + 1.5 * self.IQR
 
-            lower_bound = self.Q1 - 1.5 * self.IQR
-            upper_bound = self.Q3 + 1.5 * self.IQR
+                # Identifier les lignes contenant des outliers
+                outliers = self.df[   (self.df[col] < lower_bound) |   (self.df[col] > upper_bound)
+                ]
 
-            # Identifier les lignes contenant des outliers
-            outliers = self.df[
-                (self.df[col] < lower_bound) |
-                (self.df[col] > upper_bound)
-            ]
+                print(f"Nombre de valeurs aberrantes dans la colonne {col} : {len(outliers)}")
 
-            print(f"Nombre de valeurs aberrantes dans la colonne {col} : {len(outliers)}")
-
-            # Supprimer les lignes contenant des outliers
-            self.df = self.df.drop(outliers.index)
+                # Supprimer les lignes contenant des outliers
+                self.df = self.df.drop(outliers.index)
 
     #supprimer les colonnes inutiles
     def drop_col(self, cols: list):
@@ -81,8 +78,7 @@ class Cleaning:
             if col in self.df.columns:
                 self.df = self.df.drop(columns=[col])
                 print(f"Colonne '{col}' supprimée.")
-            else:
-                print(f"Colonne '{col}' non trouvée dans le DataFrame.")
+            else:   print(f"Colonne '{col}' non trouvée dans le DataFrame.")
         return self.df
 
     #transformer les colonnes de type datetime et avec le bon format :
@@ -106,4 +102,3 @@ class Cleaning:
 
             except (ValueError, TypeError):
                 continue
-    
