@@ -3,11 +3,11 @@ import numpy as np
 import matplotlib.pyplot as plt
 
 class Cleaning:
-    def __init__(self, df: pd.DataFrame, primary_keys: list):
+    def __init__(self, df: pd.DataFrame, primary_keys: list, champ_date: str):
         self.df = df
         self.primary_keys = primary_keys
         self.outlayers()
-        self.format_datetime()
+        self.format_datetime(champ_date)
         self.missing_values()
         self.df = self.df.drop_duplicates(subset=self.primary_keys,keep="first")
 
@@ -34,18 +34,12 @@ class Cleaning:
 # etape 3 : identifier les problèmes les valeurs manquantes
     def missing_values(self):
         unkown_values = self.df.isna().sum()
-        print("Nombre de valeurs manquantes :",unkown_values)
 
 # etape 3 : identifier les problèmes les doublons
     def drop_doublons(self, col : str):
-        print("===== DOUBLONS =====")
-        print(type(self.df[col][0]))
         doublons = self.df[col].duplicated().sum()
-        print(f"Nombre de doublons : {doublons}")
         if doublons >= 1:
             self.df = self.df.drop_duplicates(subset=[col])
-        else:
-            print("no doublons")  
 
 #MAJ quantiles 
     def maj_quantiles(self, col: str):
@@ -67,8 +61,6 @@ class Cleaning:
                 outliers = self.df[   (self.df[col] < lower_bound) |   (self.df[col] > upper_bound)
                 ]
 
-                print(f"Nombre de valeurs aberrantes dans la colonne {col} : {len(outliers)}")
-
                 # Supprimer les lignes contenant des outliers
                 self.df = self.df.drop(outliers.index)
 
@@ -77,28 +69,25 @@ class Cleaning:
         for col in cols:
             if col in self.df.columns:
                 self.df = self.df.drop(columns=[col])
-                print(f"Colonne '{col}' supprimée.")
-            else:   print(f"Colonne '{col}' non trouvée dans le DataFrame.")
         return self.df
 
     #transformer les colonnes de type datetime et avec le bon format :
-    def format_datetime(self):
-        for col in self.df.columns:
-            try :
-                self.df[col] = pd.to_datetime(self.df[col])
+    def format_datetime(self, col):
+        try :
+            self.df[col] = pd.to_datetime(self.df[col])
 
-                # Arrondie l'heure à la valeur basse
-                self.df[col] = (self.df[col].dt.floor("h"))
+            # Arrondie l'heure à la valeur basse
+            self.df[col] = (self.df[col].dt.floor("h"))
 
-                # Heure
-                self.df["heure"] = (self.df[col].dt.hour)
-                self.df["jour"] = (self.df[col].dt.date)
-                # Jour de la semaine (0=Lundi, 6=Dimanche)
-                self.df["jour_semaine"] = (self.df[col].dt.weekday)
-                self.df["nom_jour"] = (self.df[col].dt.day_name())
-                self.df["weekend"] = (self.df[col].dt.weekday >= 5)
-                self.df["mois"] = (self.df[col].dt.month)
-                self.df["annee"] = (self.df[col].dt.year)
+            # Heure
+            self.df["heure"] = (self.df[col].dt.hour)
+            self.df["jour"] = (self.df[col].dt.date)
+            # Jour de la semaine (0=Lundi, 6=Dimanche)
+            self.df["jour_semaine"] = (self.df[col].dt.weekday)
+            self.df["nom_jour"] = (self.df[col].dt.day_name())
+            self.df["weekend"] = (self.df[col].dt.weekday >= 5)
+            self.df["mois"] = (self.df[col].dt.month)
+            self.df["annee"] = (self.df[col].dt.year)
 
-            except (ValueError, TypeError):
-                continue
+        except (ValueError, TypeError):
+            raise("Invalid Date field")

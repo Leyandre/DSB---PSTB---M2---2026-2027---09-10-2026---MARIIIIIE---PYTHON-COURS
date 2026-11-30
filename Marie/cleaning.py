@@ -70,11 +70,9 @@ def classify_station_type(df):
 def drop_rows_with_zero(df, cols):
     for col in cols:
         if col not in df.columns:
-            print(f"Colonne '{col}' non trouvée dans le DataFrame.")
             return df
     
     mask = (df[cols] == 0).all(axis=1)
-    nb_rows = mask.sum()
     df = df[~mask]
 
     return df
@@ -175,7 +173,7 @@ def availability_class(df):
 def clean_dataset(dataset : pd.DataFrame, type_dataset: str):
     if type_dataset == "meteo":
         #Fonctions de nettoyage communes
-        clean_df_meteo = Cleaning(dataset, ["identifiant_station", "date_observation"])
+        clean_df_meteo = Cleaning(dataset, ["identifiant_station", "date_observation"], "date_observation")
         dataset = clean_df_meteo.get_df()
 
         #Fonctions particulières
@@ -183,7 +181,7 @@ def clean_dataset(dataset : pd.DataFrame, type_dataset: str):
 
     elif type_dataset == "velib":
         #Fonctions de nettoyage communes
-        clean_df_meteo = Cleaning(dataset, ["Identifiant station", "Actualisation de la donnée"])
+        clean_df_meteo = Cleaning(dataset, ["Identifiant station", "Actualisation de la donnée"], "Actualisation de la donnée")
         dataset = clean_df_meteo.get_df()
 
         #Fonctions particulières
