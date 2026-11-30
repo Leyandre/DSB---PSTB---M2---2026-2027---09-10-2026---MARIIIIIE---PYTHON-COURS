@@ -1,30 +1,41 @@
 # Importation des bibliothèques nécessaires
 import pandas as pd
 
-from classes.StationVelib import StationVelib
-from classes.Meteo import Meteo
+from StationVelib import StationVelib
+from Meteo import Meteo
 
 # Fonctions de conversion
+
+# Conversion de OUI/NON en True/False
+def convertir_bool(val : str) -> bool:
+    if val == "OUI":
+        return True
+    elif val == "NON":
+        return False
+    else:
+        return None
+
+# Ajouter les données dans une liste d'objets StationVelib
 def convertir_station_velib(dataframe: pd.DataFrame) -> list[StationVelib]:
     list_stations_velib = []
 
     for _, ligne in dataframe.iterrows():
         station = StationVelib(
-            identifiant_station = int(ligne["id_station"]),
-            nom_station = ligne["nom_station"],
-            en_fonctionnement = ligne["en_fonctionnement"],
-            capacite = int(ligne["capacite"]),
-            nb_bornettes_libres = int(ligne["nb_bornettes_libres"]),
-            nb_total_velo_dispo = int(ligne["nb_total_velo_dispo"]),
-            nb_velo_meca = int(ligne["nb_velo_meca"]),
-            nb_velo_elec = int(ligne["nb_velo_elec"]),
-            borne_paiement_dispo = ligne["borne_paiement_dispo"],
-            retour_velib_possible = ligne["retour_velib_possible"],
-            actualisation_donnee = ligne["actualisation_donnee"],
-            coordonnees = (float(ligne["latitude"]), float(ligne["longitude"])),
-            commune = ligne["commune"],
-            code_insee = ligne["code_insee"],
-            horaire_ouverture = ligne["horaire_ouverture"]
+            identifiant_station = int(ligne["Identifiant station"]),
+            nom_station = ligne["Nom station"],
+            en_fonctionnement = convertir_bool(ligne["Station en fonctionnement"]),
+            capacite = int(ligne["Capacité de la station"]),
+            nb_bornettes_libres = int(ligne["Nombre bornettes libres"]),
+            nb_total_velo_dispo = int(ligne["Nombre total vélos disponibles"]),
+            nb_velo_meca = int(ligne["Vélos mécaniques disponibles"]),
+            nb_velo_elec = int(ligne["Vélos électriques disponibles"]),
+            borne_paiement_dispo = convertir_bool(ligne["Borne de paiement disponible"]),
+            retour_velib_possible = convertir_bool(ligne["Retour vélib possible"]),
+            actualisation_donnee = ligne["Actualisation de la donnée"],
+            coordonnees = ligne["Coordonnées géographiques"],
+            commune = ligne["Nom communes équipées"],
+            code_insee = ligne["Code INSEE communes équipées"],
+            horaire_ouverture = ligne["station_opening_hours"]
         )
 
         list_stations_velib.append(station)
@@ -32,12 +43,13 @@ def convertir_station_velib(dataframe: pd.DataFrame) -> list[StationVelib]:
     return list_stations_velib
 
 
+# Ajouter les données dans une liste d'objets Meteo
 def convertir_meteo(dataframe: pd.DataFrame) -> list[Meteo]:
     list_meteo = []
 
     for _, ligne in dataframe.iterrows():
         observation = Meteo(
-            identifiant_station = int(ligne["id_station"]),
+            identifiant_station = int(ligne["identifiant_station"]),
             latitude = float(ligne["latitude"]),
             longitude = float(ligne["longitude"]),
             date_observation = ligne["date_observation"],
