@@ -1,8 +1,8 @@
 # Importation des bibliothèques nécessaires
 import pandas as pd
 
-from StationVelib import StationVelib
-from Meteo import Meteo
+from classes.StationVelib import StationVelib
+from classes.Meteo import Meteo
 
 # Fonctions de conversion
 
