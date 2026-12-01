@@ -48,9 +48,9 @@ class Cleaning:
         self.IQR = self.Q3 - self.Q1
 
 # etape 4 : valeurs abérrantes (changer ne pas oublier d'enlever les colonnes categorielles et faire ca sur tout le dataset)
-    def outlayers(self):
+    def outlayers(self,list_keep_cols: list = []):
         for col in self.df.select_dtypes(include=['float64', 'int64']).columns:
-            if col not in self.primary_keys:
+            if col not in self.primary_keys and col not in list_keep_cols:
                 #On met à jour les quantiles gardés en cache dans la classe, pour récupérer ceux de cette colonne
                 self.maj_quantiles(col)
 
