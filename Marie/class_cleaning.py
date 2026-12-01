@@ -3,10 +3,11 @@ import numpy as np
 import matplotlib.pyplot as plt
 
 class Cleaning:
-    def __init__(self, df: pd.DataFrame, primary_keys: list, champ_date: str):
+    def __init__(self, df: pd.DataFrame, primary_keys: list, champ_date: str, list_keep_cols: list = []):
         self.df = df
         self.primary_keys = primary_keys
-        self.outlayers()
+        self.list_keep_cols = list_keep_cols
+        self.outlayers(self.list_keep_cols)
         self.format_datetime(champ_date)
         self.missing_values()
         self.df = self.df.drop_duplicates(subset=self.primary_keys,keep="first")

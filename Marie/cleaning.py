@@ -193,16 +193,21 @@ def clean_dataset(dataset : pd.DataFrame, type_dataset: str):
 
     elif type_dataset == "velib":
         #Fonctions de nettoyage communes
-        clean_df_velib = Cleaning(dataset, 
-                                  ["Identifiant station", 
-                                            "Actualisation de la donnée"], 
-                                            "Actualisation de la donnée", 
-                                            list_keep_cols=
-                                                ["Capacité de la station", 
-                                                "Nombre bornettes libres", 
-                                                "Nombre total vélos disponibles", 
-                                                "Vélos électriques disponibles",
-                                                "Vélos mécaniques disponibles"])
+        clean_df_velib = Cleaning(
+            df=dataset,
+            primary_keys=[
+                "Identifiant station",
+                "Actualisation de la donnée"
+            ],
+            champ_date="Actualisation de la donnée",
+            list_keep_cols=[
+                "Capacité de la station",
+                "Nombre bornettes libres",
+                "Nombre total vélos disponibles",
+                "Vélos électriques disponibles",
+                "Vélos mécaniques disponibles"
+            ]
+        )
         dataset = clean_df_velib.get_df()
 
         #Fonctions particulières
