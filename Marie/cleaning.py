@@ -193,7 +193,7 @@ def clean_dataset(dataset : pd.DataFrame, type_dataset: str):
 
     elif type_dataset == "velib":
         #Fonctions de nettoyage communes
-        clean_df_meteo = Cleaning(dataset, 
+        clean_df_velib = Cleaning(dataset, 
                                   ["Identifiant station", 
                                             "Actualisation de la donnée"], 
                                             "Actualisation de la donnée", 
@@ -203,7 +203,7 @@ def clean_dataset(dataset : pd.DataFrame, type_dataset: str):
                                                 "Nombre total vélos disponibles", 
                                                 "Vélos électriques disponibles",
                                                 "Vélos mécaniques disponibles"])
-        dataset = clean_df_meteo.get_df()
+        dataset = clean_df_velib.get_df()
 
         #Fonctions particulières
         dataset = drop_rows_with_zero(dataset, cols=['Capacité de la station', 
