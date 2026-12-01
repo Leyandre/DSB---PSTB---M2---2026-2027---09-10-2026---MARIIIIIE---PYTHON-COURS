@@ -1,4 +1,5 @@
 from datetime import date, datetime
+from math import radians, sin, cos, asin, sqrt
 
 class StationVelib():
     # Constructeur de la classe
@@ -35,8 +36,58 @@ class StationVelib():
         self.commune = commune
         self.code_insee = code_insee
         self.horaire_ouverture = horaire_ouverture
+        self.meteo = None  # Attribut pour stocker les données météo associées à la station
 
     # Methodes de la classe
+
+    # Calcul de la distance a vol d'oiseau en km entre la station et une station meteo
+    def distance_km(point_a: tuple[float, float], point_b: tuple[float, float]) -> float:
+        # Approximation simple : distance euclidienne
+        distance = sqrt((point_b[0] - point_a[0]) ** 2 + (point_b[1] - point_a[1]) ** 2) * 111  
+
+        #dist_lat = (point_b[0] - point_a[0]) * 111                                         # 1° de latitude ≈ 111 km
+        #dist_long = (point_b[1] - point_a[1]) * 111 * cos(radians(point_a[0]))             # 1° de longitude est plus court
+        #dist_avancee = sqrt(dist_lat ** 2 + dist_long ** 2)
+
+        return distance
+
+    # Fonction permettant de trouver la station météo la plus proche de la station Velib
+    def trouver_meteo_la_plus_proche(self, observations: list['Meteo']) -> tuple['Meteo', float] | None:
+        """
+        Trouve la station météo la plus proche de cette station Velib.
+
+        Args:
+            observations (list[Meteo]): Liste de toutes les stations météo disponibles.
+
+        Returns:
+            Meteo | None: La station météo la plus proche ou None si aucune comparaison n'est possible.
+        """
+        # On ignore les stations sans coordonnées valides (de la station Velib ou de la météo)
+        if self.coordonnees is None or None in self.coordonnees:
+            return None
+
+        candidates = [meteo for meteo in observations
+                      if meteo.coordonnees is not None and None not in meteo.coordonnees]
+        
+        if (candidates == []) or (len(candidates) == 0):
+            return None
+
+        # On calcule la distance entre la station Velib et chaque station météo, et on récupère la plus proche
+        plus_proche = min(candidates, key=lambda m: self.distance_km(self.coordonnees, m.coordonnees))
+
+        return plus_proche
+
+    # Méthode pour associer les station météo la plus proche à la station
+    def associer_meteo(self, observations: list['Meteo']) -> None:
+        """
+        Associe les données météo à la station Velib.
+
+        Args:
+            observations (list[Meteo]): Liste de toutes les stations météo disponibles.
+        """
+        self.meteo = self.trouver_meteo_la_plus_proche(observations)
+
+    # Fonction permettant de creer un tableau permettant de creer un modele de machine learning
 
     # toString : méthode permettant d'afficher ce string quand on print l'instance de l'objet
     def __str__(self):
