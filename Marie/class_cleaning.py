@@ -3,10 +3,11 @@ import numpy as np
 import matplotlib.pyplot as plt
 
 class Cleaning:
-    def __init__(self, df: pd.DataFrame, primary_keys: list, champ_date: str):
+    def __init__(self, df: pd.DataFrame, primary_keys: list, champ_date: str, list_keep_cols: list = []):
         self.df = df
         self.primary_keys = primary_keys
-        self.outlayers()
+        self.list_keep_cols = list_keep_cols
+        self.outlayers(self.list_keep_cols)
         self.format_datetime(champ_date)
         self.missing_values()
         self.df = self.df.drop_duplicates(subset=self.primary_keys,keep="first")
@@ -48,9 +49,9 @@ class Cleaning:
         self.IQR = self.Q3 - self.Q1
 
 # etape 4 : valeurs abérrantes (changer ne pas oublier d'enlever les colonnes categorielles et faire ca sur tout le dataset)
-    def outlayers(self):
+    def outlayers(self,list_keep_cols: list = []):
         for col in self.df.select_dtypes(include=['float64', 'int64']).columns:
-            if col not in self.primary_keys:
+            if col not in self.primary_keys and col not in list_keep_cols:
                 #On met à jour les quantiles gardés en cache dans la classe, pour récupérer ceux de cette colonne
                 self.maj_quantiles(col)
 

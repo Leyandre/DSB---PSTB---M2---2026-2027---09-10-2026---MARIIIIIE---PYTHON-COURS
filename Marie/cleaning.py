@@ -90,6 +90,17 @@ def create_station_status(df):
 
     return df
 
+#suppression des lignes outlayers, car au delà de 150 places de vélos dans une station vélib à paris, ca n'existe pas ou alors ce sont des stations temporaires pour des evenements
+def drop_invalid_capacities(df):
+
+    nb_before = len(df)
+
+    df = df[df["Capacité de la station"] <= 150]
+
+    nb_after = len(df)
+
+    return df
+
 def create_availability_rates(df):
     df['Taux de places libres'] = np.where(
         df['Nombre bornettes libres'] > 0,
@@ -173,7 +184,8 @@ def availability_class(df):
 def clean_dataset(dataset : pd.DataFrame, type_dataset: str):
     if type_dataset == "meteo":
         #Fonctions de nettoyage communes
-        clean_df_meteo = Cleaning(dataset, ["identifiant_station", "date_observation"], "date_observation")
+        clean_df_meteo = Cleaning(dataset, ["identifiant_station", "date_observation"],
+                                  "date_observation")
         dataset = clean_df_meteo.get_df()
 
         #Fonctions particulières
@@ -181,11 +193,28 @@ def clean_dataset(dataset : pd.DataFrame, type_dataset: str):
 
     elif type_dataset == "velib":
         #Fonctions de nettoyage communes
-        clean_df_meteo = Cleaning(dataset, ["Identifiant station", "Actualisation de la donnée"], "Actualisation de la donnée")
-        dataset = clean_df_meteo.get_df()
+        clean_df_velib = Cleaning(
+            df=dataset,
+            primary_keys=[
+                "Identifiant station",
+                "Actualisation de la donnée"
+            ],
+            champ_date="Actualisation de la donnée",
+            list_keep_cols=[
+                "Capacité de la station",
+                "Nombre bornettes libres",
+                "Nombre total vélos disponibles",
+                "Vélos électriques disponibles",
+                "Vélos mécaniques disponibles"
+            ]
+        )
+        dataset = clean_df_velib.get_df()
 
         #Fonctions particulières
-        dataset = drop_rows_with_zero(dataset, cols=['Capacité de la station', 'Nombre bornettes libres', 'Nombre total vélos disponibles'])
+        dataset = drop_rows_with_zero(dataset, cols=['Capacité de la station', 
+                                                     'Nombre bornettes libres', 
+                                                     'Nombre total vélos disponibles'])
+        dataset = drop_invalid_capacities(dataset)
         dataset = create_station_status(dataset)
         dataset = create_availability_rates(dataset)
         dataset = extract_coordinates(dataset)
