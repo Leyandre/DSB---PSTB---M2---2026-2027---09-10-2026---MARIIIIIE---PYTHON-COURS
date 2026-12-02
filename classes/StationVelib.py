@@ -1,5 +1,6 @@
 from datetime import date, datetime
 from math import radians, sin, cos, asin, sqrt
+from classes.Meteo import Meteo
 
 class StationVelib():
     # Constructeur de la classe
@@ -52,7 +53,7 @@ class StationVelib():
         return distance
 
     # Fonction permettant de trouver la station météo la plus proche de la station Velib
-    def trouver_meteo_la_plus_proche(self, observations: list['Meteo']) -> tuple['Meteo', float] | None:
+    def trouver_meteo_la_plus_proche(self, observations: list[Meteo]) -> tuple[Meteo, float] | None:
         """
         Trouve la station météo la plus proche de cette station Velib.
 
