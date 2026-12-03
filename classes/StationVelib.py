@@ -22,7 +22,8 @@ class StationVelib():
                 coordonnees: tuple[float, float] = None,
                 commune: str = None,
                 code_insee: str = None,
-                horaire_ouverture: str = None
+                horaire_ouverture: str = None,
+                observations_meteo: list[Meteo] = None
                 ):
 
         self.identifiant_station = identifiant_station
@@ -40,7 +41,7 @@ class StationVelib():
         self.commune = commune
         self.code_insee = code_insee
         self.horaire_ouverture = horaire_ouverture
-        self.meteo = None  # Attribut pour stocker les données météo associées à la station
+        self.meteo = self.associer_meteo(observations_meteo)  # Attribut pour stocker les données météo associées à la station
 
     # Methodes de la classe
 
@@ -84,14 +85,14 @@ class StationVelib():
         return plus_proche
 
     # Méthode pour associer les station météo la plus proche à la station
-    def associer_meteo(self, observations: list['Meteo']) -> None:
+    def associer_meteo(self, observations: list['Meteo']) -> Meteo:
         """
         Associe les données météo à la station Velib.
 
         Args:
             observations (list[Meteo]): Liste de toutes les stations météo disponibles.
         """
-        self.meteo = self.trouver_meteo_la_plus_proche(observations)
+        return self.trouver_meteo_la_plus_proche(observations)
 
     # Fonction permettant de creer un tableau permettant de creer un modele de machine learning
 

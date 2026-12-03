@@ -82,7 +82,8 @@ class Dataset_Manager ():
                 coordonnees = self.convertir_coordonnees(ligne["Coordonnées géographiques"]),
                 commune = ligne["Nom communes équipées"],
                 code_insee = ligne["Code INSEE communes équipées"],
-                horaire_ouverture = ligne["station_opening_hours"]
+                horaire_ouverture = ligne["station_opening_hours"],
+                observations_meteo = self.list_meteo
             )
 
             list_stations_velib.append(station)
