@@ -23,9 +23,8 @@ class Dataset_Manager ():
             ValueError: Si les types de datasets ne sont pas reconnus. 
         """
 
-        self.list_stations_velib = self.convertir_station_velib(dataset_velib)
         self.list_meteo = self.convertir_meteo(dataset_meteo)
-
+        self.list_stations_velib = self.convertir_station_velib(dataset_velib)
 
     # Fonctions de conversion
 
