@@ -8,28 +8,23 @@ from classes.Meteo import Meteo
 
 class Dataset_Manager ():
 
-    def __init__(self, dataset_1: pd.DataFrame, dataset_2: pd.DataFrame, type_dataset_1: str, type_dataset_2: str) -> None:
+    def __init__(self, dataset_velib: pd.DataFrame, dataset_meteo: pd.DataFrame) -> None:
         """
         Classe permettant de gérer les datasets et de convertir les données en objets.
 
         Args:
-            dataset_1 (pd.DataFrame): Le premier DataFrame contenant les données à convertir.
+            dataset_velib (pd.DataFrame): Le premier DataFrame contenant les données à convertir.
+            dataset_meteo (pd.DataFrame): Le deuxième DataFrame contenant les données à convertir.
+        
+
             dataset_2 (pd.DataFrame): Le deuxième DataFrame contenant les données à convertir.
-            type_dataset_1 (str): Le type du premier dataset.
-            type_dataset_2 (str): Le type du deuxième dataset.
 
         Raises:
             ValueError: Si les types de datasets ne sont pas reconnus. 
         """
 
-        if (type_dataset_1 == "velib") and (type_dataset_2 == "meteo"):
-            self.list_stations_velib = self.convertir_station_velib(dataset_1)
-            self.list_meteo = self.convertir_meteo(dataset_2)
-        elif (type_dataset_1 == "meteo") and (type_dataset_2 == "velib"):
-            self.list_stations_velib = self.convertir_station_velib(dataset_2)
-            self.list_meteo = self.convertir_meteo(dataset_1)
-        else:
-            raise ValueError("Type dataset inconnu, seules 'velib' et 'meteo' sont acceptés.")
+        self.list_stations_velib = self.convertir_station_velib(dataset_velib)
+        self.list_meteo = self.convertir_meteo(dataset_meteo)
 
 
     # Fonctions de conversion
@@ -40,8 +35,33 @@ class Dataset_Manager ():
             return True
         elif val == "NON":
             return False
+        elif val == "VRAI":
+                    return True
+        elif val == "FAUX":
+                    return False
+        elif val == "TRUE":
+                    return True
+        elif val == "FALSE":
+                    return False
         else:
             return None
+
+    # Conversion des coordonnées géographiques en tuple (latitude, longitude) 
+    # car les coordonnées dans le dataset sont sous forme de string "lat,long"
+    def convertir_coordonnees(self, val) -> tuple[float, float] | None:
+        if pd.isna(val):    # On vérifie si la valeur est vide pour éviter les erreurs de conversion
+            return None
+        
+        lat, long = str(val).split(",")
+
+        return float(lat), float(long)
+
+    def convertir_actualisation_donnee(self, val) -> datetime | None:
+        if pd.isna(val):    # On vérifie si la valeur est vide pour éviter les erreurs de conversion
+            return None
+        
+        return datetime.strptime(val, "%Y-%m-%d %H:%M:%S")
+    
 
     # Ajouter les données dans une liste d'objets StationVelib
     def convertir_station_velib(self, dataframe: pd.DataFrame) -> list[StationVelib]:
@@ -59,8 +79,8 @@ class Dataset_Manager ():
                 nb_velo_elec = int(ligne["Vélos électriques disponibles"]),
                 borne_paiement_dispo = self.convertir_bool(ligne["Borne de paiement disponible"]),
                 retour_velib_possible = self.convertir_bool(ligne["Retour vélib possible"]),
-                actualisation_donnee = ligne["Actualisation de la donnée"],
-                coordonnees = ligne["Coordonnées géographiques"],
+                actualisation_donnee = self.convertir_actualisation_donnee(ligne["Actualisation de la donnée"]),
+                coordonnees = self.convertir_coordonnees(ligne["Coordonnées géographiques"]),
                 commune = ligne["Nom communes équipées"],
                 code_insee = ligne["Code INSEE communes équipées"],
                 horaire_ouverture = ligne["station_opening_hours"]
@@ -98,5 +118,4 @@ class Dataset_Manager ():
     # Fonction pour associer la station météo la plus proche de chaque station Velib
     def associer_meteo_all_stations(self) -> None:
         for station in self.list_stations_velib:
-            meteo_proche = station.trouver_meteo_la_plus_proche(self.list_meteo)
-            station.meteo = meteo_proche
+            station.associer_meteo(self.list_meteo)

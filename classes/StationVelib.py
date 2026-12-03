@@ -73,7 +73,8 @@ class StationVelib():
             return None
 
         candidates = [meteo for meteo in observations]
-        
+
+        # Si la liste des stations météo candidates est vide, on retourne None
         if (candidates == []) or (len(candidates) == 0):
             return None
 
