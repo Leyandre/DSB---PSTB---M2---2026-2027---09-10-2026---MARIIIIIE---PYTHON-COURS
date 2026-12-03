@@ -1,5 +1,6 @@
 # Importation des bibliothèques nécessaires
 import pandas as pd
+from datetime import date, datetime
 
 # Importation des classes nécessaires
 from classes.StationVelib import StationVelib
