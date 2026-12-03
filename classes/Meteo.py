@@ -1,3 +1,4 @@
+# Importation des bibliothèques nécessaires
 from datetime import date, datetime
 
 class Meteo() :

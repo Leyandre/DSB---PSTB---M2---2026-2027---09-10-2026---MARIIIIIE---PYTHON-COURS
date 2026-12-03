@@ -1,5 +1,8 @@
+# Importation des bibliothèques nécessaires
 from datetime import date, datetime
-from math import radians, sin, cos, asin, sqrt
+from math import sqrt
+
+# Importation des classes nécessaires
 from classes.Meteo import Meteo
 
 class StationVelib():
@@ -42,9 +45,9 @@ class StationVelib():
     # Methodes de la classe
 
     # Calcul de la distance a vol d'oiseau en km entre la station et une station meteo
-    def distance_km(point_a: tuple[float, float], point_b: tuple[float, float]) -> float:
+    def distance_km(self, point_a: tuple[float, float], point_b: tuple[float, float]) -> float:
         # Approximation simple : distance euclidienne
-        distance = sqrt((point_b[0] - point_a[0]) ** 2 + (point_b[1] - point_a[1]) ** 2) * 111  
+        distance = sqrt((point_b[0] - point_a[0]) ** 2 + (point_b[1] - point_a[1]) ** 2) 
 
         #dist_lat = (point_b[0] - point_a[0]) * 111                                         # 1° de latitude ≈ 111 km
         #dist_long = (point_b[1] - point_a[1]) * 111 * cos(radians(point_a[0]))             # 1° de longitude est plus court
@@ -53,7 +56,7 @@ class StationVelib():
         return distance
 
     # Fonction permettant de trouver la station météo la plus proche de la station Velib
-    def trouver_meteo_la_plus_proche(self, observations: list[Meteo]) -> tuple[Meteo, float] | None:
+    def trouver_meteo_la_plus_proche(self, observations: list[Meteo]) -> Meteo | None:
         """
         Trouve la station météo la plus proche de cette station Velib.
 
@@ -63,12 +66,13 @@ class StationVelib():
         Returns:
             Meteo | None: La station météo la plus proche ou None si aucune comparaison n'est possible.
         """
+
         # On ignore les stations sans coordonnées valides (de la station Velib ou de la météo)
-        if self.coordonnees is None or None in self.coordonnees:
+        lat, long = self.coordonnees
+        if lat is None or long is None:
             return None
 
-        candidates = [meteo for meteo in observations
-                      if meteo.coordonnees is not None and None not in meteo.coordonnees]
+        candidates = [meteo for meteo in observations]
         
         if (candidates == []) or (len(candidates) == 0):
             return None

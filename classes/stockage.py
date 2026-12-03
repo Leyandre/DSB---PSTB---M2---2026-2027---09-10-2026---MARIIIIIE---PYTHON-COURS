@@ -1,23 +1,28 @@
-# Importation des modules nécessaires
+# Importation des bibliothèques nécessaires
 import pandas as pd
-from classes.conversion import convertir_station_velib, convertir_meteo
 
-def stocker_class(dataframe: pd.DataFrame, type_donnees: str) -> list:
+# Importation des classes nécessaires
+from classes.conversion import Dataset_Manager
+
+def stocker_class(dataset_1: pd.DataFrame, dataset_2: pd.DataFrame, type_dataset_1: str, type_dataset_2: str) -> list:
     """
     Fonction qui permet de créer les instances de classes de chaque ligne du dataset.
-    Elle crée deux listes d'objets : une pour les stations Velib et une pour les observations météo.
+    Elle crée une classe contenant deux listes d'objets : une pour les stations Velib et une pour les observations météo.
 
     Args:
-        dataframe (pd.DataFrame): Le DataFrame contenant les données à convertir.
-        type_donnees (str): Le type de données ("velib" ou "meteo").
+        dataset_1 (pd.DataFrame): Le premier DataFrame contenant les données à convertir.
+        dataset_2 (pd.DataFrame): Le deuxième DataFrame contenant les données à convertir.
+        type_dataset_1 (str): Le type du premier dataset.
+        type_dataset_2 (str): Le type du deuxième dataset.
 
     Returns:
-        list: Une liste d'objets.
+        class: Un objet de type Dataset_Manager contenant deux listes d'objets de type StationVelib et Meteo.
     """
-    
-    if type_donnees == "velib":
-        return convertir_station_velib(dataframe)
-    elif type_donnees == "meteo":
-        return convertir_meteo(dataframe)
-    else:
-        raise ValueError("Type de données non reconnu. Les seules types existants sont 'velib' ou 'meteo'.")
+
+    # Créer une instance de Dataset_Manager pour gérer les datasets et convertir les données en objets
+    datasets_class = Dataset_Manager(dataset_1, dataset_2, type_dataset_1, type_dataset_2)
+
+    # Associer les stations météo les plus proches à chaque station Velib
+    datasets_class.associer_meteo_all_stations()  # Associer les stations météo les plus proches à chaque station Velib
+
+    return datasets_class

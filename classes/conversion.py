@@ -1,19 +1,36 @@
 # Importation des bibliothèques nécessaires
 import pandas as pd
 
+# Importation des classes nécessaires
 from classes.StationVelib import StationVelib
 from classes.Meteo import Meteo
 
 
 class Dataset_Manager ():
 
-    def __init__(self, dataset: pd.DataFrame, type_dataset: str):
-        if type_dataset == "meteo":
-            self.list_stations_velib = self.convertir_meteo(dataset)
-        elif type_dataset == "velib":
-            self.list_meteo = self.convertir_station_velib(dataset)
+    def __init__(self, dataset_1: pd.DataFrame, dataset_2: pd.DataFrame, type_dataset_1: str, type_dataset_2: str) -> None:
+        """
+        Classe permettant de gérer les datasets et de convertir les données en objets.
+
+        Args:
+            dataset_1 (pd.DataFrame): Le premier DataFrame contenant les données à convertir.
+            dataset_2 (pd.DataFrame): Le deuxième DataFrame contenant les données à convertir.
+            type_dataset_1 (str): Le type du premier dataset.
+            type_dataset_2 (str): Le type du deuxième dataset.
+
+        Raises:
+            ValueError: Si les types de datasets ne sont pas reconnus. 
+        """
+
+        if (type_dataset_1 == "velib") and (type_dataset_2 == "meteo"):
+            self.list_stations_velib = self.convertir_station_velib(dataset_1)
+            self.list_meteo = self.convertir_meteo(dataset_2)
+        elif (type_dataset_1 == "meteo") and (type_dataset_2 == "velib"):
+            self.list_stations_velib = self.convertir_station_velib(dataset_2)
+            self.list_meteo = self.convertir_meteo(dataset_1)
         else:
-            raise("Type dataset inconnu")
+            raise ValueError("Type dataset inconnu, seules 'velib' et 'meteo' sont acceptés.")
+
 
     # Fonctions de conversion
 
@@ -53,7 +70,6 @@ class Dataset_Manager ():
 
         return list_stations_velib
 
-
     # Ajouter les données dans une liste d'objets Meteo
     def convertir_meteo(self, dataframe: pd.DataFrame) -> list[Meteo]:
         list_meteo = []
@@ -77,3 +93,10 @@ class Dataset_Manager ():
             list_meteo.append(observation)
 
         return list_meteo
+
+
+    # Fonction pour associer la station météo la plus proche de chaque station Velib
+    def associer_meteo_all_stations(self) -> None:
+        for station in self.list_stations_velib:
+            meteo_proche = station.trouver_meteo_la_plus_proche(self.list_meteo)
+            station.meteo = meteo_proche
