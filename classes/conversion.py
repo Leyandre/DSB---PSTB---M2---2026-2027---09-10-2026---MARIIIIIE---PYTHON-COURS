@@ -107,7 +107,8 @@ class Dataset_Manager ():
                 vitesse_vent_ms = float(ligne["vitesse_vent_ms"]),
                 visibilite_m = float(ligne["visibilite_m"]),
                 pression_station_pa = float(ligne["pression_station_pa"]),
-                pression_mer_pa = float(ligne["pression_mer_pa"])
+                pression_mer_pa = float(ligne["pression_mer_pa"]),
+                type_station = int(ligne["type_station"])
             )
 
             list_meteo.append(observation)

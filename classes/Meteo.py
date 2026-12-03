@@ -14,7 +14,8 @@ class Meteo() :
                 vitesse_vent_ms: float = None,
                 visibilite_m: float = None,
                 pression_station_pa: float = None,
-                pression_mer_pa: float = None
+                pression_mer_pa: float = None,
+                type_station: int = None
                 ):
         
         self.identifiant_station = identifiant_station
@@ -28,6 +29,7 @@ class Meteo() :
         self.visibilite_m = visibilite_m
         self.pression_station_pa = pression_station_pa
         self.pression_mer_pa = pression_mer_pa
+        self.categorie = type_station
 
     # Methodes de la classe
     
