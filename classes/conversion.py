@@ -56,11 +56,14 @@ class Dataset_Manager ():
 
         return float(lat), float(long)
 
-    def convertir_actualisation_donnee(self, val) -> datetime | None:
-        if pd.isna(val):    # On vérifie si la valeur est vide pour éviter les erreurs de conversion
+    def convertir_actualisation_donnee(self, val):
+        if pd.isna(val) : # On vérifie si la valeur est vide pour éviter les erreurs de conversion
             return None
-        
-        return datetime.strptime(val, "%Y-%m-%d %H:%M:%S")
+        if isinstance(val, pd.Timestamp):
+            return val.to_pydatetime()
+        if isinstance(val, datetime):
+            return val
+        return datetime.strptime(str(val), "%Y-%m-%d %H:%M:%S")
     
 
     # Ajouter les données dans une liste d'objets StationVelib
