@@ -9,7 +9,7 @@ from dotenv import load_dotenv
 load_dotenv()
 
 #Petite fonction pour récupérer les données Vélib et météo via les API publiques.
-def fetch_dataset(dataset: str) -> pd.DataFrame:
+def fetch_dataset(dataset: str, use_cache: bool = True) -> pd.DataFrame:
     """
     Récupère les données d'un jeu de données Vélib ou météo
     et les retourne sous forme de DataFrame pandas.
@@ -42,7 +42,7 @@ def fetch_dataset(dataset: str) -> pd.DataFrame:
     """
     with APIClient() as client:
         # Récupération des données
-        return client.get_dataset(dataset)
+        return client.get_dataset(dataset, use_cache=use_cache)
 
 
 #Petite classe pour récupérer les données Vélib et météo via les API publiques.
@@ -86,6 +86,7 @@ class APIClient:
         timeout: int = 30,
         backup_dir: str = "data/backup",
     ):
+        self.has_to_overwrite = False
         self.timeout = timeout
         self.session = requests.Session()
         self.token = os.getenv("TOKEN")
@@ -106,17 +107,19 @@ class APIClient:
     def save_dataset(
         self,
         dataset_name: str,
-        dataset: pd.DataFrame,
+        dataset: pd.DataFrame
     ) -> None:
         """Sauvegarde un DataFrame dans un fichier CSV."""
 
-        backup_path = self.get_backup_path(dataset_name)
+        if self.has_to_overwrite:
 
-        dataset.to_csv(
-            backup_path,
-            index=False,
-            encoding="utf-8-sig",
-        )
+            backup_path = self.get_backup_path(dataset_name)
+
+            dataset.to_csv(
+                backup_path,
+                index=False,
+                encoding="utf-8-sig",
+            )
 
     def load_dataset(
         self,
