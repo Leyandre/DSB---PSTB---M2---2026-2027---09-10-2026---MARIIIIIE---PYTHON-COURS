@@ -6,10 +6,8 @@ afin d'avoir un dataset propre qu'on va pouvoir analyser.
   
 Groupe :  
   
-- 
-- 
-- 
-- 
+- Perocheau Marie
+- Roques Leyandre
 - Zhou Jérémy
   
 **----------------------------------------------------------------------------------------------------**  
